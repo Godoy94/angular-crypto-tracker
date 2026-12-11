@@ -1,0 +1,122 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Mercado de criptomoedas</h1>
+    <p class="page-subtitle">As 50 maiores moedas por valor de mercado, atualizadas automaticamente a cada minuto.</p>
+  </div>
+  <button type="button" class="btn btn--ghost" (click)="market.refresh()" [disabled]="market.loading()">
+    <span aria-hidden="true">↻</span> Atualizar
+  </button>
+</div>
+
+@if (!market.loading()) {
+  <section class="stats" aria-label="Resumo do mercado">
+    <div class="card stat">
+      <span class="muted">Valor de mercado (top 50)</span>
+      <strong>{{ stats().totalCap | compactCurrency: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Em alta / em queda (24h)</span>
+      <strong><span class="up">{{ stats().up }} ▲</span> · <span class="down">{{ stats().down }} ▼</span></strong>
+    </div>
+    @if (stats().best; as best) {
+      <div class="card stat">
+        <span class="muted">Maior alta em 24h</span>
+        <strong>
+          <a [routerLink]="['/moeda', best.id]">{{ best.name }}</a>
+          <span class="up">{{ best.price_change_percentage_24h | signedPercent }}</span>
+        </strong>
+      </div>
+    }
+  </section>
+}
+
+<div class="toolbar">
+  <div class="search">
+    <label for="coin-search" class="sr-only">Buscar moeda</label>
+    <span class="search__icon" aria-hidden="true">⌕</span>
+    <input
+      id="coin-search"
+      type="search"
+      placeholder="Buscar por nome ou símbolo (ex.: bitcoin, ETH)"
+      [value]="query()"
+      (input)="onSearch($event)"
+      autocomplete="off"
+    />
+  </div>
+  <p class="muted result-count" aria-live="polite">
+    @if (!market.loading()) {
+      {{ coins().length }} {{ coins().length === 1 ? 'moeda' : 'moedas' }}
+    }
+  </p>
+</div>
+
+@if (market.loading()) {
+  <div class="card skeleton-table" role="status" aria-label="Carregando cotações">
+    @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
+      <div class="skeleton skeleton-row"></div>
+    }
+  </div>
+} @else {
+  <div class="card table-wrap">
+    <table class="market-table">
+      <caption class="sr-only">Cotações de criptomoedas em {{ currency().toUpperCase() }}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-star"><span class="sr-only">Watchlist</span></th>
+          <th scope="col" class="col-rank" [attr.aria-sort]="ariaSort('rank')">
+            <button type="button" (click)="sortBy('rank')"># <span aria-hidden="true">{{ sortIndicator('rank') }}</span></button>
+          </th>
+          <th scope="col" [attr.aria-sort]="ariaSort('name')">
+            <button type="button" (click)="sortBy('name')">Moeda <span aria-hidden="true">{{ sortIndicator('name') }}</span></button>
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort('price')">
+            <button type="button" (click)="sortBy('price')">Preço ({{ currency().toUpperCase() }}) <span aria-hidden="true">{{ sortIndicator('price') }}</span></button>
+          </th>
+          <th scope="col" class="num" [attr.aria-sort]="ariaSort('change')">
+            <button type="button" (click)="sortBy('change')">24h <span aria-hidden="true">{{ sortIndicator('change') }}</span></button>
+          </th>
+          <th scope="col" class="num col-cap" [attr.aria-sort]="ariaSort('marketCap')">
+            <button type="button" (click)="sortBy('marketCap')">Valor de mercado <span aria-hidden="true">{{ sortIndicator('marketCap') }}</span></button>
+          </th>
+          <th scope="col" class="col-spark">Últimos 7 dias</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (coin of coins(); track coin.id) {
+          <tr>
+            <td class="col-star"><app-watch-star [coinId]="coin.id" [coinName]="coin.name" /></td>
+            <td class="col-rank muted">{{ coin.market_cap_rank ?? '—' }}</td>
+            <td>
+              <a class="coin" [routerLink]="['/moeda', coin.id]">
+                <app-coin-icon [src]="coin.image" [symbol]="coin.symbol" />
+                <span class="coin__name">{{ coin.name }}</span>
+                <span class="coin__symbol">{{ coin.symbol }}</span>
+              </a>
+            </td>
+            <td class="num price">{{ coin.current_price | cryptoPrice: currency() }}</td>
+            <td class="num">
+              @if (coin.price_change_percentage_24h !== null) {
+                <span class="change" [class.up]="coin.price_change_percentage_24h >= 0" [class.down]="coin.price_change_percentage_24h < 0">
+                  <span class="sr-only">{{ coin.price_change_percentage_24h >= 0 ? 'Alta de' : 'Queda de' }}</span>
+                  {{ coin.price_change_percentage_24h | signedPercent }}
+                </span>
+              } @else {
+                —
+              }
+            </td>
+            <td class="num col-cap">{{ coin.market_cap | compactCurrency: currency() }}</td>
+            <td class="col-spark"><app-sparkline [values]="sparkline(coin.sparkline_in_7d?.price)" /></td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="7" class="empty">
+              <p><strong>Nenhuma moeda encontrada</strong></p>
+              <p class="muted">Tente outro termo de busca.</p>
+              <button type="button" class="btn btn--ghost btn--small" (click)="clearSearch()">Limpar busca</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

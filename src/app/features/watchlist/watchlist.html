@@ -1,0 +1,49 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Minha watchlist</h1>
+    <p class="page-subtitle">Acompanhe suas moedas favoritas. A lista fica salva neste navegador.</p>
+  </div>
+</div>
+
+@if (watchlist.count() === 0) {
+  <section class="card empty">
+    <span class="empty__icon" aria-hidden="true">☆</span>
+    <h2>Sua watchlist está vazia</h2>
+    <p class="muted">Toque na estrela ao lado de uma moeda no mercado para acompanhá-la aqui.</p>
+    <a routerLink="/mercado" class="btn">Explorar mercado</a>
+  </section>
+} @else if (market.loading()) {
+  <div class="skeleton" style="height: 240px" role="status" aria-label="Carregando watchlist"></div>
+} @else {
+  <div class="grid">
+    @for (coin of coins(); track coin.id) {
+      <article class="card coin-card">
+        <div class="coin-card__head">
+          <a [routerLink]="['/moeda', coin.id]" class="coin">
+            <app-coin-icon [src]="coin.image" [symbol]="coin.symbol" [size]="36" />
+            <span>
+              <span class="coin__name">{{ coin.name }}</span>
+              <span class="coin__symbol">{{ coin.symbol }}</span>
+            </span>
+          </a>
+          <button
+            type="button"
+            class="btn btn--ghost btn--small"
+            (click)="remove(coin.id)"
+            [attr.aria-label]="'Remover ' + coin.name + ' da watchlist'"
+          >
+            Remover
+          </button>
+        </div>
+        <div class="coin-card__price">
+          <strong>{{ coin.current_price | cryptoPrice: currency() }}</strong>
+          <span [class.up]="(coin.price_change_percentage_24h ?? 0) >= 0" [class.down]="(coin.price_change_percentage_24h ?? 0) < 0">
+            {{ coin.price_change_percentage_24h | signedPercent }}
+          </span>
+        </div>
+        <app-sparkline class="coin-card__spark" [values]="coin.sparkline_in_7d?.price ?? []" />
+        <p class="muted small">Valor de mercado: {{ coin.market_cap | compactCurrency: currency() }}</p>
+      </article>
+    }
+  </div>
+}

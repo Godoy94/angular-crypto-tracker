@@ -1,0 +1,128 @@
+.back {
+  display: inline-block;
+  color: var(--muted);
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.back:hover {
+  color: var(--text);
+}
+
+.coin-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+
+  &__title {
+    flex: 1;
+    min-width: 200px;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}
+
+.symbol {
+  color: var(--muted);
+  font-size: 0.6em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+.price {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-size: 1.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  margin-top: 0.2rem;
+}
+
+.change {
+  font-size: 1rem;
+  font-weight: 700;
+
+  small {
+    font-weight: 500;
+    color: var(--muted);
+  }
+}
+
+.chart-card {
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    h2 {
+      font-size: 1.1rem;
+    }
+  }
+}
+
+.chart-skeleton {
+  height: clamp(220px, 40vw, 340px);
+  margin-top: 1rem;
+}
+
+.mock-note {
+  color: var(--amber);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.1rem;
+
+  strong {
+    font-size: 1.1rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  small {
+    color: var(--muted);
+    font-size: 0.75rem;
+  }
+}
+
+.not-found {
+  padding: 2.5rem;
+  text-align: center;
+
+  .btn {
+    margin-top: 1.25rem;
+  }
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 480px) {
+  .price {
+    font-size: 1.45rem;
+  }
+}

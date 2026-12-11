@@ -1,0 +1,60 @@
+<header class="header">
+  <div class="container header__inner">
+    <a routerLink="/mercado" class="brand" aria-label="CriptoTracker, ir para o mercado">
+      <span class="brand__logo" aria-hidden="true">₿</span>
+      <span>Cripto<span class="brand__accent">Tracker</span></span>
+    </a>
+
+    <nav class="nav" aria-label="Navegação principal">
+      <a routerLink="/mercado" routerLinkActive="active">Mercado</a>
+      <a routerLink="/watchlist" routerLinkActive="active">
+        Watchlist
+        @if (watchlist.count() > 0) {
+          <span class="count">{{ watchlist.count() }}</span>
+        }
+      </a>
+      <a routerLink="/carteira" routerLinkActive="active">
+        Carteira
+        @if (portfolio.count() > 0) {
+          <span class="count">{{ portfolio.count() }}</span>
+        }
+      </a>
+    </nav>
+
+    <app-currency-toggle />
+  </div>
+</header>
+
+@if (market.notice(); as notice) {
+  <div class="container">
+    <div class="alert alert--warning notice" role="status">
+      <span aria-hidden="true">⚠️</span>
+      <span>{{ notice }}</span>
+    </div>
+  </div>
+}
+
+<main class="container main">
+  <router-outlet />
+</main>
+
+<footer class="footer">
+  <div class="container footer__inner">
+    <span>
+      Dados:
+      <a href="https://www.coingecko.com/" target="_blank" rel="noopener">CoinGecko</a>
+      @if (market.source() === 'mock') {
+        <span class="badge badge--mock">exemplo</span>
+      } @else if (market.updatedAt(); as updated) {
+        <span class="badge badge--live">ao vivo</span>
+      }
+    </span>
+    @if (market.updatedAt(); as updated) {
+      <span class="muted">Atualizado às {{ updated | date: 'HH:mm:ss' }}</span>
+    }
+    @if (market.autoRefreshPaused()) {
+      <span class="muted">Atualização automática pausada (aba em segundo plano)</span>
+    }
+    <span class="muted">Apenas para fins educacionais. Não é recomendação de investimento.</span>
+  </div>
+</footer>

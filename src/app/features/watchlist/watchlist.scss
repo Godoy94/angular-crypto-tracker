@@ -1,0 +1,85 @@
+.page-head {
+  margin-bottom: 1.25rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.coin-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.1rem;
+
+  &__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    font-variant-numeric: tabular-nums;
+
+    strong {
+      font-size: 1.4rem;
+    }
+
+    span {
+      font-weight: 700;
+    }
+  }
+
+  &__spark {
+    width: 100%;
+    height: 56px;
+  }
+}
+
+.coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+
+  span span {
+    display: block;
+  }
+
+  &__name {
+    font-weight: 700;
+  }
+
+  &__symbol {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 0.78rem;
+  }
+}
+
+.small {
+  font-size: 0.82rem;
+}
+
+.empty {
+  padding: 3rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+
+  &__icon {
+    font-size: 2.5rem;
+    color: #fbbf24;
+  }
+
+  .btn {
+    margin-top: 0.75rem;
+  }
+}

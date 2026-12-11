@@ -1,0 +1,97 @@
+<a routerLink="/mercado" class="back">← Voltar ao mercado</a>
+
+@if (market.loading()) {
+  <div class="skeleton" style="height: 120px" role="status" aria-label="Carregando dados da moeda"></div>
+} @else if (notFound()) {
+  <section class="card not-found">
+    <h1 class="page-title">Moeda não encontrada</h1>
+    <p class="page-subtitle">Não encontramos "{{ id() }}" entre as 50 maiores moedas.</p>
+    <a routerLink="/mercado" class="btn">Ver mercado</a>
+  </section>
+} @else if (coin(); as coin) {
+  <header class="coin-head">
+    <app-coin-icon [src]="coin.image" [symbol]="coin.symbol" [size]="52" />
+    <div class="coin-head__title">
+      <h1 class="page-title">
+        {{ coin.name }}
+        <span class="symbol">{{ coin.symbol }}</span>
+        @if (coin.market_cap_rank) {
+          <span class="badge">#{{ coin.market_cap_rank }}</span>
+        }
+      </h1>
+      <p class="price">
+        {{ coin.current_price | cryptoPrice: currency() }}
+        <span class="change" [class.up]="(coin.price_change_percentage_24h ?? 0) >= 0" [class.down]="(coin.price_change_percentage_24h ?? 0) < 0">
+          {{ coin.price_change_percentage_24h | signedPercent }} <small>24h</small>
+        </span>
+      </p>
+    </div>
+    <div class="coin-head__actions">
+      <app-watch-star [coinId]="coin.id" [coinName]="coin.name" />
+      <a [routerLink]="['/carteira']" [queryParams]="{ moeda: coin.id }" class="btn btn--small">+ Adicionar à carteira</a>
+    </div>
+  </header>
+
+  <section class="card chart-card" aria-labelledby="chart-title">
+    <div class="chart-card__head">
+      <div>
+        <h2 id="chart-title">Histórico de preço ({{ periodName() }})</h2>
+        @if (chartChange() !== null) {
+          <p class="muted">
+            Variação no período:
+            <strong [class.up]="chartChange()! >= 0" [class.down]="chartChange()! < 0">{{ chartChange() | signedPercent }}</strong>
+          </p>
+        }
+      </div>
+      <div class="segmented" role="group" aria-label="Período do gráfico">
+        @for (p of periods; track p.value) {
+          <button type="button" [attr.aria-pressed]="period() === p.value" (click)="selectPeriod(p.value)">{{ p.label }}</button>
+        }
+      </div>
+    </div>
+
+    @if (chartLoading()) {
+      <div class="skeleton chart-skeleton" role="status" aria-label="Carregando gráfico"></div>
+    } @else {
+      <app-price-chart [data]="chart()" [currency]="currency()" [period]="period()" />
+      @if (chartSource() === 'mock') {
+        <p class="mock-note" role="status">Gráfico de exemplo: não foi possível obter o histórico real da CoinGecko.</p>
+      }
+    }
+  </section>
+
+  <section class="stats" aria-label="Estatísticas da moeda">
+    <div class="card stat">
+      <span class="muted">Máxima em 24h</span>
+      <strong>{{ coin.high_24h | cryptoPrice: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Mínima em 24h</span>
+      <strong>{{ coin.low_24h | cryptoPrice: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Valor de mercado</span>
+      <strong>{{ coin.market_cap | compactCurrency: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Volume em 24h</span>
+      <strong>{{ coin.total_volume | compactCurrency: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Máxima no período do gráfico</span>
+      <strong>{{ chartHigh() | cryptoPrice: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Mínima no período do gráfico</span>
+      <strong>{{ chartLow() | cryptoPrice: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Máxima histórica (ATH)</span>
+      <strong>{{ coin.ath | cryptoPrice: currency() }}</strong>
+    </div>
+    <div class="card stat">
+      <span class="muted">Oferta em circulação</span>
+      <strong>{{ coin.circulating_supply | coinAmount }} <small>{{ coin.symbol | uppercase }}</small></strong>
+    </div>
+  </section>
+}

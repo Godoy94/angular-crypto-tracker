@@ -1,0 +1,143 @@
+<div class="page-head">
+  <div>
+    <h1 class="page-title">Carteira simulada</h1>
+    <p class="page-subtitle">Registre compras fictícias e acompanhe o valor atual e o lucro/prejuízo (P&amp;L). Tudo fica salvo neste navegador.</p>
+  </div>
+</div>
+
+<section class="summary" aria-label="Resumo da carteira">
+  <div class="card stat stat--main">
+    <span class="muted">Valor atual</span>
+    <strong data-testid="total-value">{{ summary().currentValue | cryptoPrice: currency() }}</strong>
+  </div>
+  <div class="card stat">
+    <span class="muted">Total investido</span>
+    <strong data-testid="invested">{{ summary().invested | cryptoPrice: currency() }}</strong>
+  </div>
+  <div class="card stat">
+    <span class="muted">Lucro / prejuízo</span>
+    <strong data-testid="profit" [class.up]="summary().profit >= 0" [class.down]="summary().profit < 0">
+      {{ summary().profit | cryptoPrice: currency() }}
+      @if (summary().profitPercent !== null) {
+        <small>({{ summary().profitPercent | signedPercent }})</small>
+      }
+    </strong>
+  </div>
+</section>
+
+<div class="layout">
+  <form class="card form" [formGroup]="form" (ngSubmit)="submit()" novalidate aria-labelledby="add-title">
+    <h2 id="add-title">Adicionar posição</h2>
+
+    @if (message(); as msg) {
+      <div class="alert" role="status">{{ msg }}</div>
+    }
+
+    <div class="field">
+      <label for="pf-coin">Moeda</label>
+      <select id="pf-coin" formControlName="coinId" (change)="onCoinChange()">
+        <option value="" disabled>Selecione uma moeda</option>
+        @for (coin of coins(); track coin.id) {
+          <option [value]="coin.id">{{ coin.name }} ({{ coin.symbol }})</option>
+        }
+      </select>
+      @if (form.controls.coinId.touched && form.controls.coinId.invalid) {
+        <span class="field__error" role="alert">Selecione uma moeda.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="pf-amount">Quantidade</label>
+      <input id="pf-amount" type="number" step="any" min="0" formControlName="amount" inputmode="decimal" placeholder="Ex.: 0,5" />
+      @if (form.controls.amount.touched && form.controls.amount.invalid) {
+        <span class="field__error" role="alert">Informe uma quantidade maior que zero.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="pf-price">Preço médio de compra ({{ currency().toUpperCase() }})</label>
+      <input id="pf-price" type="number" step="any" min="0" formControlName="buyPrice" inputmode="decimal" placeholder="0,00" />
+      @if (form.controls.buyPrice.touched && form.controls.buyPrice.invalid) {
+        <span class="field__error" role="alert">Informe o preço de compra.</span>
+      }
+      <button type="button" class="link-btn" (click)="useCurrentPrice()" [disabled]="!form.controls.coinId.value">
+        Usar cotação atual
+      </button>
+    </div>
+
+    <div class="field">
+      <label for="pf-date">Data da compra</label>
+      <input id="pf-date" type="date" formControlName="date" [max]="today" />
+    </div>
+
+    <button type="submit" class="btn" [disabled]="market.loading()">Adicionar à carteira</button>
+  </form>
+
+  <section class="card holdings" aria-labelledby="holdings-title">
+    <div class="holdings__head">
+      <h2 id="holdings-title">Minhas posições</h2>
+      @if (valuations().length > 0) {
+        <button type="button" class="btn btn--danger btn--small" (click)="clearAll()">Limpar carteira</button>
+      }
+    </div>
+
+    @if (valuations().length === 0) {
+      <div class="empty">
+        <p><strong>Nenhuma posição ainda</strong></p>
+        <p class="muted">Use o formulário ao lado para adicionar sua primeira compra simulada.</p>
+      </div>
+    } @else {
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Moeda</th>
+              <th scope="col" class="num">Quantidade</th>
+              <th scope="col" class="num">Preço médio</th>
+              <th scope="col" class="num">Preço atual</th>
+              <th scope="col" class="num">Valor atual</th>
+              <th scope="col" class="num">P&amp;L</th>
+              <th scope="col"><span class="sr-only">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of valuations(); track v.holding.id) {
+              <tr>
+                <td>
+                  <a class="coin" [routerLink]="['/moeda', v.holding.coinId]">
+                    <app-coin-icon [src]="v.coin?.image ?? ''" [symbol]="v.coin?.symbol ?? v.holding.coinId" [size]="26" />
+                    <span>{{ v.coin?.name ?? v.holding.coinId }}</span>
+                  </a>
+                </td>
+                <td class="num">{{ v.holding.amount | coinAmount }}</td>
+                <td class="num">{{ v.buyPrice | cryptoPrice: currency() }}</td>
+                <td class="num">{{ v.currentPrice | cryptoPrice: currency() }}</td>
+                <td class="num strong">{{ v.currentValue | cryptoPrice: currency() }}</td>
+                <td class="num">
+                  @if (v.profit !== null) {
+                    <span [class.up]="v.profit >= 0" [class.down]="v.profit < 0" class="strong">
+                      {{ v.profit | cryptoPrice: currency() }}
+                    </span>
+                    <span class="muted small block">{{ v.profitPercent | signedPercent }}</span>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="num">
+                  <button
+                    type="button"
+                    class="btn btn--danger btn--small"
+                    (click)="remove(v.holding.id)"
+                    [attr.aria-label]="'Remover ' + (v.coin?.name ?? v.holding.coinId) + ' da carteira'"
+                  >
+                    Remover
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</div>

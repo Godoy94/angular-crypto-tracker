@@ -1,0 +1,260 @@
+.page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 1rem 1.2rem;
+
+  strong {
+    font-size: 1.25rem;
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    flex-wrap: wrap;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.search {
+  position: relative;
+  flex: 1;
+  max-width: 460px;
+
+  &__icon {
+    position: absolute;
+    left: 0.8rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 1.1rem;
+  }
+
+  input {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.65rem 0.9rem 0.65rem 2.2rem;
+  }
+
+  input:focus {
+    border-color: var(--primary);
+  }
+}
+
+.result-count {
+  margin-left: auto;
+  font-size: 0.9rem;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.market-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+
+  th,
+  td {
+    padding: 0.75rem 0.8rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 0.8rem;
+    color: var(--muted);
+    font-weight: 600;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  th button {
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  th button:hover {
+    color: var(--text);
+  }
+
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+
+  tbody tr:hover {
+    background: rgba(139, 92, 246, 0.06);
+  }
+
+  .num {
+    text-align: right;
+  }
+
+  th.num button {
+    width: 100%;
+    text-align: right;
+  }
+}
+
+.col-star {
+  width: 44px;
+  padding-right: 0 !important;
+}
+
+.col-rank {
+  width: 48px;
+}
+
+.coin {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 600;
+
+  &__symbol {
+    color: var(--muted);
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    font-weight: 500;
+  }
+
+  &:hover .coin__name {
+    color: var(--primary-strong);
+  }
+}
+
+.price {
+  font-weight: 600;
+}
+
+.change {
+  font-weight: 600;
+}
+
+.empty {
+  text-align: center !important;
+  padding: 2.5rem 1rem !important;
+
+  .btn {
+    margin-top: 0.75rem;
+  }
+}
+
+.skeleton-table {
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.skeleton-row {
+  height: 44px;
+}
+
+@media (max-width: 900px) {
+  .col-cap {
+    display: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .col-spark {
+    display: none;
+  }
+
+  .coin__symbol {
+    display: none;
+  }
+
+  .market-table th,
+  .market-table td {
+    padding: 0.65rem 0.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .col-rank {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .table-wrap {
+    overflow-x: hidden;
+  }
+
+  .market-table {
+    table-layout: fixed;
+    font-size: 0.9rem;
+
+    .col-star {
+      width: 40px;
+    }
+  }
+
+  .market-table th:nth-child(3),
+  .market-table td:nth-child(3) {
+    width: auto;
+  }
+
+  .market-table th:nth-child(4),
+  .market-table td:nth-child(4) {
+    width: 118px;
+  }
+
+  .market-table th:nth-child(5),
+  .market-table td:nth-child(5) {
+    width: 82px;
+  }
+
+  .coin__name {
+    overflow-wrap: anywhere;
+  }
+
+  .market-table .num {
+    white-space: nowrap;
+  }
+
+  .toolbar {
+    flex-wrap: wrap;
+  }
+
+  .search {
+    max-width: none;
+  }
+}
